@@ -35,6 +35,23 @@ use `npm login --registry http://localhost:4873`.
 Never make it the registry of everything (`npm set registry http://localhost:4873`): it does not
 hold the packages of npmjs.org.
 
+## A new registry is empty
+
+Leyyo's packages are not on it until someone publishes them there, and it does not fetch them from
+npmjs.org. So a team that uses them shares one registry instead of one on each machine:
+
+- One machine runs it; the others skip `docker compose up` and write its address in place of
+  `localhost` in `~/.npmrc` and in `npm adduser`:
+
+  ```ini
+  @leyyo:registry=http://<host>:4873
+  ```
+
+- With a registry of your own, publish the packages to it first: `leyyo publish` in each leyyo
+  repository, `@leyyo/core` (leyyo/common-mono) before the others.
+
+On a shared registry, stop new users once everyone has one (the last section).
+
 ## Another package
 
 A new scope needs a block in `packages` of `config/config.yaml`, a line in `~/.npmrc` and a restart:
