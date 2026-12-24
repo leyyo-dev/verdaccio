@@ -1,0 +1,11 @@
+storage/
+config/htpasswd
+config/open
+.idea/
+*.iml
+.DS_Store
+.claude/
+.TODO.md
+/_backup/
+.env
+.npmrc
