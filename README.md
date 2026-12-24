@@ -1,111 +1,49 @@
 # Verdaccio
 
-The local npm registry of leyyo, on `http://localhost:4873`: the `@leyyo` packages are published here,
-everything else comes from npmjs through it.
+The local npm registry of leyyo, on `http://localhost:4873`. Only leyyo's own packages live here
+(`config/config.yaml`); every other package comes from npmjs.org directly.
 
 `storage/` (the packages) and `config/htpasswd` (the users) stay on each machine and are never
-committed. After a clone, create the user below and start the container.
+committed.
 
-## Create folder
+## Set up
 
-```shell
-mkdir -p verdaccio
-```
+Start the registry, then open [http://localhost:4873](http://localhost:4873):
 
 ```shell
-cd verdaccio
+docker compose up -d
 ```
 
-```shell
-mkdir -p config
-```
+Send only leyyo's scopes to it, in `~/.npmrc`:
 
-```shell
-docker run --rm httpd:2.4-alpine htpasswd -Bbn admin '<password>' > config/htpasswd
-```
-
-## Create config/config.yaml file
-```yaml
-storage: /verdaccio/storage
-
-auth:
-  htpasswd:
-    file: /verdaccio/conf/htpasswd
-    max_users: 100
-
-uplinks:
-  npmjs:
-    url: https://registry.npmjs.org/
-
-packages:
-  '@*/*':
-    access: $authenticated
-    publish: $authenticated
-    proxy: npmjs
-
-  '**':
-    access: $authenticated
-    publish: $authenticated
-    proxy: npmjs
-
-server:
-  listen: 0.0.0.0:4873
-
-logs:
-  - {type: stdout, format: pretty, level: http}
-
-```
-
-## Go back
-```
-cd ..
-```
-
-## Create docker-compose.yml
-```yaml
-version: '3'
-
-services:
-  verdaccio:
-    image: verdaccio/verdaccio:latest
-    container_name: verdaccio
-    ports:
-      - "4873:4873"
-    volumes:
-      - ./storage:/verdaccio/storage
-      - ./config:/verdaccio/conf
-    restart: always
-```
-
-## Start docker
-```shell
-docker-compose up -d
-```
-
-## Check service
-- [http://localhost:4873](http://localhost:4873)
-
-## Shift to Verdaccio (Global)
-```shell
-npm set registry http://localhost:4873
-```
-
-## Shift to Npmjs (Global)
-```shell
-npm set registry https://registry.npmjs.org/
-```
-
-## Check registry
-```
-npm config get registry
-```
-
-## Setting in project
 ```ini
-# from Verdaccio
 @leyyo:registry=http://localhost:4873
-
-# from npm
+@velo:registry=http://localhost:4873
 registry=https://registry.npmjs.org/
-
 ```
+
+Add your own user; it also logs you in, which reading the packages needs too:
+
+```shell
+npm adduser --registry http://localhost:4873
+```
+
+It asks for a name, a password and an email address. Any address will do: the registry keeps only
+the name and the hash of the password, in `config/htpasswd`. On another machine, or after a logout,
+use `npm login --registry http://localhost:4873`.
+
+Never make it the registry of everything (`npm set registry http://localhost:4873`): it does not
+hold the packages of npmjs.org.
+
+## Another package
+
+A new scope needs a block in `packages` of `config/config.yaml`, a line in `~/.npmrc` and a restart:
+
+```shell
+docker compose restart
+```
+
+## No more new users
+
+Anyone who reaches the port may add a user (`max_users: 100`). When the registry is not only on
+your own machine, set `max_users: -1` in `config/config.yaml` once everyone has one, and restart.
