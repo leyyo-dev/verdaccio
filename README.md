@@ -1,5 +1,7 @@
 # Verdaccio
 
+_The local npm package registry used for Leyyo development._
+
 The local npm registry of leyyo, on `http://localhost:4873`. Only leyyo's own packages live here
 (`config/config.yaml`); every other package comes from npmjs.org directly.
 
